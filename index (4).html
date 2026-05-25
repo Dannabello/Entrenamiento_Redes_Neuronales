@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entrenamiento de Redes Neuronales</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --purple-dark: #26215C;
+    --purple-mid:  #534AB7;
+    --purple-light:#EEEDFE;
+    --teal-dark:   #0F6E56;
+    --teal-mid:    #1D9E75;
+    --teal-light:  #E1F5EE;
+    --coral-dark:  #993C1D;
+    --coral-mid:   #D85A30;
+    --coral-light: #FAECE7;
+    --amber-dark:  #854F0B;
+    --amber-mid:   #EF9F27;
+    --amber-light: #FAEEDA;
+    --blue-dark:   #185FA5;
+    --blue-mid:    #378ADD;
+    --blue-light:  #E6F1FB;
+    --green-dark:  #3B6D11;
+    --green-mid:   #639922;
+    --green-light: #EAF3DE;
+    --gray:        #5F5E5A;
+    --gray-light:  #F1EFE8;
+    --text:        #1a1a1a;
+    --bg:          #fafaf8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    background: linear-gradient(135deg, var(--purple-dark) 0%, #3C3489 50%, var(--purple-mid) 100%);
+    padding: 80px 40px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(95,200,160,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(239,159,39,0.1) 0%, transparent 50%);
+  }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(250,199,117,0.2);
+    border: 1px solid rgba(250,199,117,0.4);
+    color: #FAC775;
+    font-size: 11px;
+    letter-spacing: 3px;
+    padding: 6px 20px;
+    border-radius: 20px;
+    margin-bottom: 24px;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 6vw, 64px);
+    color: white;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .hero h1 span { color: #FAC775; }
+  .hero p {
+    font-size: 18px;
+    color: #AFA9EC;
+    max-width: 640px;
+    margin: 0 auto 40px;
+    position: relative;
+  }
+  .hero-badges {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .badge {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #CECBF6;
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: 13px;
+  }
+  /* Decorative neurons */
+  .neuron-deco {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.08;
+    background: white;
+  }
+
+  /* ===== NAV TABS ===== */
+  nav {
+    background: white;
+    border-bottom: 1px solid #e8e6e0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.06);
+  }
+  .nav-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-inner::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex-shrink: 0;
+    padding: 18px 24px;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--gray);
+    cursor: pointer;
+    transition: all 0.25s;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tab-btn:hover { color: var(--purple-mid); }
+  .tab-btn.active {
+    color: var(--purple-mid);
+    border-bottom-color: var(--purple-mid);
+  }
+  .tab-icon { font-size: 16px; }
+
+  /* ===== CONTENT SECTIONS ===== */
+  .section { display: none; }
+  .section.active { display: block; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 60px 24px; }
+
+  /* ===== SECTION HEADERS ===== */
+  .sec-header { margin-bottom: 48px; }
+  .sec-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--purple-mid);
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .sec-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 40px;
+    color: var(--purple-dark);
+    line-height: 1.15;
+  }
+  .sec-desc {
+    margin-top: 16px;
+    font-size: 17px;
+    color: var(--gray);
+    max-width: 680px;
+  }
+
+  /* ===== CARDS ===== */
+  .card-grid { display: grid; gap: 24px; }
+  .grid-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+
+  .card {
+    background: white;
+    border-radius: 16px;
+    padding: 32px;
+    border: 1px solid #e8e6e0;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.1); }
+  .card-icon {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    margin-bottom: 20px;
+  }
+  .card h3 { font-size: 19px; font-weight: 600; margin-bottom: 10px; color: var(--text); }
+  .card p { font-size: 15px; color: var(--gray); line-height: 1.6; }
+
+  /* ===== COLOR ACCENTS ===== */
+  .accent-purple .card-icon { background: var(--purple-light); }
+  .accent-teal .card-icon { background: var(--teal-light); }
+  .accent-coral .card-icon { background: var(--coral-light); }
+  .accent-amber .card-icon { background: var(--amber-light); }
+  .accent-blue .card-icon { background: var(--blue-light); }
+  .accent-green .card-icon { background: var(--green-light); }
+
+  /* ===== NEURAL NET DIAGRAM ===== */
+  .nn-diagram {
+    background: var(--purple-dark);
+    border-radius: 20px;
+    padding: 48px 32px;
+    margin: 48px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .layer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+  }
+  .layer-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #AFA9EC;
+    margin-bottom: 4px;
+  }
+  .neuron {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    position: relative;
+    z-index: 2;
+  }
+  .n-in  { background: var(--purple-mid); color: white; border: 2px solid #EEEDFE; }
+  .n-hid { background: var(--teal-mid);  color: white; border: 2px solid #E1F5EE; }
+  .n-out { background: var(--coral-mid); color: white; border: 2px solid #FAECE7; }
+  .layer-connector {
+    width: 80px;
+    height: 200px;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .layer-connector svg { width: 100%; height: 100%; }
+
+  /* ===== PROCESS STEPS ===== */
+  .steps { display: flex; flex-direction: column; gap: 0; }
+  .step {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 24px;
+    padding: 32px 0;
+    border-bottom: 1px solid #e8e6e0;
+    align-items: start;
+  }
+  .step:last-child { border-bottom: none; }
+  .step-num {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .step-body h3 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+  .step-body p { color: var(--gray); font-size: 15px; }
+  .formula {
+    display: inline-block;
+    background: var(--gray-light);
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    padding: 4px 12px;
+    border-radius: 6px;
+    margin-top: 8px;
+    color: var(--purple-dark);
+  }
+
+  /* ===== TWO COLUMN ===== */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+  @media(max-width:680px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* ===== IMAGE BOXES ===== */
+  .img-box {
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--purple-dark);
+  }
+  .img-box img { width: 100%; display: block; }
+  .img-cap {
+    padding: 16px 20px;
+    background: var(--gray-light);
+    font-size: 13px;
+    color: var(--gray);
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* ===== HIGHLIGHT BOX ===== */
+  .highlight {
+    border-left: 4px solid var(--purple-mid);
+    background: var(--purple-light);
+    padding: 20px 24px;
+    border-radius: 0 12px 12px 0;
+    margin: 24px 0;
+  }
+  .highlight p { color: var(--purple-dark); font-size: 15px; }
+  .highlight.teal { border-color: var(--teal-mid); background: var(--teal-light); }
+  .highlight.teal p { color: var(--teal-dark); }
+  .highlight.amber { border-color: var(--amber-mid); background: var(--amber-light); }
+  .highlight.amber p { color: var(--amber-dark); }
+  .highlight.coral { border-color: var(--coral-mid); background: var(--coral-light); }
+  .highlight.coral p { color: var(--coral-dark); }
+
+  /* ===== CONCEPT TAGS ===== */
+  .tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .tag {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .tag-purple { background: var(--purple-light); color: var(--purple-dark); }
+  .tag-teal   { background: var(--teal-light);   color: var(--teal-dark);   }
+  .tag-amber  { background: var(--amber-light);  color: var(--amber-dark);  }
+  .tag-coral  { background: var(--coral-light);  color: var(--coral-dark);  }
+  .tag-blue   { background: var(--blue-light);   color: var(--blue-dark);   }
+  .tag-green  { background: var(--green-light);  color: var(--green-dark);  }
+
+  /* ===== PROJECT CARDS ===== */
+  .proj-card {
+    background: white;
+    border-radius: 16px;
+    border: 1px solid #e8e6e0;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .proj-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.1); }
+  .proj-header {
+    padding: 28px 28px 20px;
+    border-bottom: 1px solid #e8e6e0;
+  }
+  .proj-tag {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  .proj-card h3 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+  .proj-card .proj-desc { font-size: 14px; color: var(--gray); }
+  .proj-body { padding: 20px 28px 28px; }
+  .proj-body h4 { font-size: 13px; font-weight: 600; color: var(--gray); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; }
+  .proj-list { list-style: none; }
+  .proj-list li {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 14px; color: #3d3d3a;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0ede6;
+  }
+  .proj-list li:last-child { border-bottom: none; }
+  .proj-list li::before {
+    content: '→';
+    color: var(--purple-mid);
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .proj-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: opacity 0.2s;
+    background: var(--purple-dark);
+    color: white;
+  }
+  .proj-link:hover { opacity: 0.85; }
+  .proj-link.teal { background: var(--teal-dark); }
+  .proj-link.coral { background: var(--coral-dark); }
+  .proj-link.amber { background: var(--amber-dark); }
+
+  /* ===== CONCEPT DEFINITION CARDS ===== */
+  .def-card {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e8e6e0;
+    padding: 28px;
+    margin-bottom: 16px;
+  }
+  .def-card-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+    cursor: pointer;
+  }
+  .def-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .def-card-head h3 { font-size: 18px; font-weight: 600; }
+  .def-card-head .toggle { margin-left: auto; font-size: 20px; color: var(--gray); transition: transform 0.2s; }
+  .def-body { font-size: 15px; color: var(--gray); line-height: 1.7; }
+  .def-body ul { padding-left: 20px; margin-top: 12px; }
+  .def-body ul li { margin-bottom: 6px; }
+  .def-body .formula { display: block; margin: 12px 0; }
+
+  /* ===== POSTER SVG ===== */
+  .poster-wrap {
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(38,33,92,0.2);
+    border: 2px solid var(--purple-light);
+  }
+  .poster-wrap svg { display: block; width: 100%; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--purple-dark);
+    padding: 40px;
+    text-align: center;
+    color: #AFA9EC;
+    font-size: 14px;
+  }
+  footer strong { color: #FAC775; }
+
+  /* ===== INTERACTIVE ANIMATION ===== */
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+  @keyframes flow { 0%{stroke-dashoffset:30} 100%{stroke-dashoffset:0} }
+
+  /* ===== RESPONSIVE ===== */
+  @media(max-width:600px) {
+    .container { padding: 40px 16px; }
+    .hero { padding: 60px 20px 40px; }
+    .two-col { grid-template-columns: 1fr; }
+    .tab-btn { padding: 16px 16px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="neuron-deco" style="width:300px;height:300px;top:-100px;left:-100px;"></div>
+  <div class="neuron-deco" style="width:200px;height:200px;bottom:-60px;right:-60px;"></div>
+  <div class="hero-tag">Inteligencia Artificial · Deep Learning</div>
+  <h1>Entrenamiento de<br><span>Redes Neuronales</span></h1>
+  <p>Cómo las máquinas aprenden a reconocer patrones, tomar decisiones y resolver problemas complejos a partir de datos.</p>
+  <div class="hero-badges">
+    <span class="badge">🧠 Aprendizaje Profundo</span>
+    <span class="badge">📊 Backpropagation</span>
+    <span class="badge">🔍 Visión Artificial</span>
+    <span class="badge">💬 NLP & Chatbots</span>
+    <span class="badge">🏗️ Reconocimiento de Fachadas</span>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <button class="tab-btn active" onclick="showTab('que-es')"><span class="tab-icon">🧠</span> ¿Qué es?</button>
+    <button class="tab-btn" onclick="showTab('como-funciona')"><span class="tab-icon">⚙️</span> Cómo funciona</button>
+    <button class="tab-btn" onclick="showTab('entrenamiento')"><span class="tab-icon">📚</span> Cómo entrenar</button>
+    <button class="tab-btn" onclick="showTab('proyectos')"><span class="tab-icon">🚀</span> Mis proyectos</button>
+    <button class="tab-btn" onclick="showTab('conceptos')"><span class="tab-icon">📖</span> Conceptos clave</button>
+    <button class="tab-btn" onclick="showTab('recursos')"><span class="tab-icon">🗺️</span> Afiche y Mapa</button>
+  </div>
+</nav>
+
+<!-- ============================================================ -->
+<!-- TAB 1: QUÉ ES UNA RED NEURONAL -->
+<!-- ============================================================ -->
+<section id="que-es" class="section active">
+  <div class="container">
+    <div class="sec-header">
+      <p class="sec-label">Fundamentos</p>
+      <h2 class="sec-title">¿Qué es una red neuronal?</h2>
+      <p class="sec-desc">Un sistema computacional inspirado en el funcionamiento del cerebro humano, capaz de aprender y mejorar con la experiencia.</p>
+    </div>
+
+    <div class="two-col" style="margin-bottom:48px;">
+      <div>
+        <p style="font-size:16px;line-height:1.8;color:#3d3d3a;margin-bottom:20px;">
+          Una <strong>red neuronal artificial</strong> es un modelo matemático formado por unidades de procesamiento llamadas <em>neuronas</em>, organizadas en capas y conectadas entre sí mediante <em>pesos sinápticos</em>. Su funcionamiento se inspira en cómo el cerebro biológico procesa información.
+        </p>
+        <div class="highlight">
+          <p>💡 <strong>Analogía:</strong> Igual que el cerebro humano aprende a reconocer un gato viendo miles de gatos, una red neuronal aprende de miles de ejemplos etiquetados hasta ser capaz de clasificar nuevas imágenes.</p>
+        </div>
+        <p style="font-size:16px;color:#3d3d3a;margin-top:20px;">
+          Cada neurona recibe señales, aplica una transformación matemática y transmite el resultado a la siguiente capa. Con suficientes capas y neuronas, la red puede modelar relaciones extremadamente complejas.
+        </p>
+        <div class="tags" style="margin-top:24px;">
+          <span class="tag tag-purple">Aprendizaje supervisado</span>
+          <span class="tag tag-teal">No supervisado</span>
+          <span class="tag tag-amber">Aprendizaje por refuerzo</span>
+        </div>
+      </div>
+      <div>
+        <!-- Mini red neuronal interactiva SVG -->
+        <div style="background:var(--purple-dark);border-radius:20px;padding:36px 24px;text-align:center;">
+          <p style="color:#CECBF6;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:24px;">Arquitectura básica</p>
+          <svg width="100%" viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg">
+            <!-- Conexiones -->
+            <g stroke="#7F77DD" stroke-width="0.8" opacity="0.4" fill="none">
+              <line x1="60" y1="60" x2="160" y2="44"/><line x1="60" y1="60" x2="160" y2="100"/>
+              <line x1="60" y1="60" x2="160" y2="155"/><line x1="60" y1="60" x2="160" y2="210"/>
+              <line x1="60" y1="130" x2="160" y2="44"/><line x1="60" y1="130" x2="160" y2="100"/>
+              <line x1="60" y1="130" x2="160" y2="155"/><line x1="60" y1="130" x2="160" y2="210"/>
+              <line x1="60" y1="200" x2="160" y2="44"/><line x1="60" y1="200" x2="160" y2="100"/>
+              <line x1="60" y1="200" x2="160" y2="155"/><line x1="60" y1="200" x2="160" y2="210"/>
+            </g>
+            <g stroke="#1D9E75" stroke-width="0.8" opacity="0.4" fill="none">
+              <line x1="180" y1="44" x2="264" y2="80"/><line x1="180" y1="44" x2="264" y2="180"/>
+              <line x1="180" y1="100" x2="264" y2="80"/><line x1="180" y1="100" x2="264" y2="180"/>
+              <line x1="180" y1="155" x2="264" y2="80"/><line x1="180" y1="155" x2="264" y2="180"/>
+              <line x1="180" y1="210" x2="264" y2="80"/><line x1="180" y1="210" x2="264" y2="180"/>
+            </g>
+            <!-- Entrada -->
+            <circle cx="60" cy="60"  r="20" fill="#534AB7" stroke="#EEEDFE" stroke-width="1.5"/>
+            <text x="60" y="64" text-anchor="middle" fill="white" font-size="12" font-family="sans-serif">x₁</text>
+            <circle cx="60" cy="130" r="20" fill="#534AB7" stroke="#EEEDFE" stroke-width="1.5"/>
+            <text x="60" y="134" text-anchor="middle" fill="white" font-size="12" font-family="sans-serif">x₂</text>
+            <circle cx="60" cy="200" r="20" fill="#534AB7" stroke="#EEEDFE" stroke-width="1.5"/>
+            <text x="60" y="204" text-anchor="middle" fill="white" font-size="12" font-family="sans-serif">x₃</text>
+            <!-- Oculta -->
+            <circle cx="170" cy="44"  r="18" fill="#1D9E75" stroke="#E1F5EE" stroke-width="1.5"/>
+            <text x="170" y="48" text-anchor="middle" fill="white" font-size="10" font-family="sans-serif">h₁</text>
+            <circle cx="170" cy="100" r="18" fill="#1D9E75" stroke="#E1F5EE" stroke-width="1.5"/>
+            <text x="170" y="104" text-anchor="middle" fill="white" font-size="10" font-family="sans-serif">h₂</text>
+            <circle cx="170" cy="155" r="18" fill="#1D9E75" stroke="#E1F5EE" stroke-width="1.5"/>
+            <text x="170" y="159" text-anchor="middle" fill="white" font-size="10" font-family="sans-serif">h₃</text>
+            <circle cx="170" cy="210" r="18" fill="#1D9E75" stroke="#E1F5EE" stroke-width="1.5"/>
+            <text x="170" y="214" text-anchor="middle" fill="white" font-size="10" font-family="sans-serif">h₄</text>
+            <!-- Salida -->
+            <circle cx="264" cy="80"  r="20" fill="#D85A30" stroke="#FAECE7" stroke-width="1.5"/>
+            <text x="264" y="84" text-anchor="middle" fill="white" font-size="12" font-family="sans-serif">y₁</text>
+            <circle cx="264" cy="180" r="20" fill="#D85A30" stroke="#FAECE7" stroke-width="1.5"/>
+            <text x="264" y="184" text-anchor="middle" fill="white" font-size="12" font-family="sans-serif">y₂</text>
+            <!-- Labels -->
+            <text x="60" y="238" text-anchor="middle" fill="#7F77DD" font-size="10" font-family="sans-serif">Entrada</text>
+            <text x="170" y="238" text-anchor="middle" fill="#1D9E75" font-size="10" font-family="sans-serif">Oculta</text>
+            <text x="264" y="238" text-anchor="middle" fill="#D85A30" font-size="10" font-family="sans-serif">Salida</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cards explicativas -->
+    <div class="card-grid grid-3">
+      <div class="card accent-purple">
+        <div class="card-icon">🔗</div>
+        <h3>Neuronas y pesos</h3>
+        <p>Cada conexión tiene un <strong>peso</strong> que amplifica o reduce la señal. Además, cada neurona tiene un <strong>bias</strong> que desplaza la función de activación. Ambos se ajustan durante el entrenamiento.</p>
+        <div class="formula">y = f(Σ wᵢxᵢ + b)</div>
+      </div>
+      <div class="card accent-teal">
+        <div class="card-icon">⚡</div>
+        <h3>Función de activación</h3>
+        <p>Introduce <strong>no-linealidad</strong> para que la red aprenda relaciones complejas. Las más comunes son ReLU (max(0,x)), Sigmoid (0 a 1) y Tanh (-1 a 1).</p>
+        <div class="tags"><span class="tag tag-teal">ReLU</span><span class="tag tag-teal">Sigmoid</span><span class="tag tag-teal">Softmax</span></div>
+      </div>
+      <div class="card accent-coral">
+        <div class="card-icon">📐</div>
+        <h3>Tipos de redes</h3>
+        <p>Existen múltiples arquitecturas según la tarea: <strong>CNN</strong> para imágenes, <strong>RNN</strong> para secuencias, <strong>Transformers</strong> para lenguaje, y <strong>GAN</strong> para generación.</p>
+        <div class="tags"><span class="tag tag-coral">CNN</span><span class="tag tag-coral">RNN</span><span class="tag tag-coral">Transformer</span></div>
+      </div>
+    </div>
+
+    <!-- Imagen visual de aplicaciones -->
+    <div style="margin-top:48px;padding:40px;background:linear-gradient(135deg,var(--teal-light),var(--purple-light));border-radius:20px;">
+      <h3 style="font-family:'Playfair Display',serif;font-size:26px;color:var(--purple-dark);margin-bottom:20px;">¿Dónde se usa en IA?</h3>
+      <div class="card-grid grid-3">
+        <div style="text-align:center;padding:20px;">
+          <div style="font-size:48px;margin-bottom:12px;">👁️</div>
+          <strong style="color:var(--purple-dark);">Visión artificial</strong>
+          <p style="font-size:14px;color:var(--gray);margin-top:8px;">Reconocimiento de objetos, fachadas, rostros y documentos en imágenes y video.</p>
+        </div>
+        <div style="text-align:center;padding:20px;">
+          <div style="font-size:48px;margin-bottom:12px;">💬</div>
+          <strong style="color:var(--purple-dark);">Procesamiento de lenguaje</strong>
+          <p style="font-size:14px;color:var(--gray);margin-top:8px;">Chatbots, traducción automática, análisis de sentimientos y generación de texto.</p>
+        </div>
+        <div style="text-align:center;padding:20px;">
+          <div style="font-size:48px;margin-bottom:12px;">🔐</div>
+          <strong style="color:var(--purple-dark);">Biometría</strong>
+          <p style="font-size:14px;color:var(--gray);margin-top:8px;">Verificación de identidad por huellas digitales, iris, voz y reconocimiento facial.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- TAB 2: CÓMO FUNCIONA -->
+<!-- ============================================================ -->
+<section id="como-funciona" class="section">
+  <div class="container">
+    <div class="sec-header">
+      <p class="sec-label">Mecanismo</p>
+      <h2 class="sec-title">Cómo funciona una red neuronal</h2>
+      <p class="sec-desc">El flujo de información desde la entrada hasta la predicción, y el ciclo de aprendizaje que mejora la red.</p>
+    </div>
+
+    <!-- Ciclo principal -->
+    <div style="background:var(--purple-dark);border-radius:20px;padding:48px;margin-bottom:48px;">
+      <h3 style="font-family:'Playfair Display',serif;color:#FAC775;font-size:22px;text-align:center;margin-bottom:36px;">El ciclo de aprendizaje</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;">
+        <div style="text-align:center;padding:24px 16px;background:rgba(83,74,183,0.3);border-radius:12px;border:1px solid rgba(175,169,236,0.3);">
+          <div style="font-size:36px;margin-bottom:12px;">📥</div>
+          <strong style="color:#EEEDFE;font-size:15px;">1. Forward Pass</strong>
+          <p style="color:#AFA9EC;font-size:13px;margin-top:8px;">Datos fluyen de entrada a salida generando una predicción ŷ</p>
+        </div>
+        <div style="text-align:center;padding:24px 16px;background:rgba(216,90,48,0.2);border-radius:12px;border:1px solid rgba(240,153,123,0.3);">
+          <div style="font-size:36px;margin-bottom:12px;">📊</div>
+          <strong style="color:#F0997B;font-size:15px;">2. Función de pérdida</strong>
+          <p style="color:#AFA9EC;font-size:13px;margin-top:8px;">Mide el error entre la predicción ŷ y el valor real y</p>
+        </div>
+        <div style="text-align:center;padding:24px 16px;background:rgba(29,158,117,0.2);border-radius:12px;border:1px solid rgba(93,202,165,0.3);">
+          <div style="font-size:36px;margin-bottom:12px;">⬅️</div>
+          <strong style="color:#5DCAA5;font-size:15px;">3. Backpropagation</strong>
+          <p style="color:#AFA9EC;font-size:13px;margin-top:8px;">El gradiente del error se propaga hacia atrás por todas las capas</p>
+        </div>
+        <div style="text-align:center;padding:24px 16px;background:rgba(133,79,11,0.3);border-radius:12px;border:1px solid rgba(239,159,39,0.3);">
+          <div style="font-size:36px;margin-bottom:12px;">🔧</div>
+          <strong style="color:#FAC775;font-size:15px;">4. Actualizar pesos</strong>
+          <p style="color:#AFA9EC;font-size:13px;margin-top:8px;">El optimizador ajusta W y b: w = w − α·∂L/∂w</p>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:24px;">
+        <span style="color:#FAC775;font-size:14px;">↻ Este ciclo se repite por cada batch y época hasta converger</span>
+      </div>
+    </div>
+
+    <!-- Detalle de backprop -->
+    <div class="two-col">
+      <div>
+        <h3 style="font-family:'Playfair Display',serif;font-size:26px;color:var(--purple-dark);margin-bottom:20px;">Backpropagation explicado</h3>
+        <p style="font-size:16px;color:#3d3d3a;margin-bottom:16px;">
+          La retropropagación es el algoritmo que permite a la red aprender. Usa la <strong>regla de la cadena</strong> del cálculo diferencial para calcular cómo cada peso contribuye al error total.
+        </p>
+        <div class="highlight teal">
+          <p>🎯 <strong>Intuición:</strong> Es como buscar el punto más bajo de un paisaje montañoso en la oscuridad, tanteando el suelo y siempre moviéndose cuesta abajo (descenso del gradiente).</p>
+        </div>
+        <div class="steps" style="margin-top:24px;">
+          <div class="step">
+            <div class="step-num" style="background:var(--purple-light);color:var(--purple-dark);">①</div>
+            <div class="step-body">
+              <h3 style="font-size:16px;">Calcular el error</h3>
+              <p>L = ½(ŷ − y)² → MSE, o −Σ y·log(ŷ) → Cross-Entropy</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num" style="background:var(--teal-light);color:var(--teal-dark);">②</div>
+            <div class="step-body">
+              <h3 style="font-size:16px;">Calcular gradiente</h3>
+              <p>∂L/∂w para cada peso usando la regla de la cadena entre capas</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num" style="background:var(--amber-light);color:var(--amber-dark);">③</div>
+            <div class="step-body">
+              <h3 style="font-size:16px;">Actualizar pesos</h3>
+              <p>w_nuevo = w_viejo − α × gradiente (SGD simple)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <!-- Funciones de activación visuales -->
+        <div style="background:var(--gray-light);border-radius:16px;padding:28px;">
+          <h4 style="font-size:15px;font-weight:600;margin-bottom:20px;color:var(--purple-dark);">Funciones de activación más usadas</h4>
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div style="background:white;border-radius:10px;padding:16px;border-left:4px solid var(--purple-mid);">
+              <strong style="color:var(--purple-dark);">ReLU · f(x) = max(0, x)</strong>
+              <p style="font-size:13px;color:var(--gray);margin-top:4px;">La más popular en capas ocultas. Rápida y evita el problema de gradiente evanescente. Variante: Leaky ReLU.</p>
+            </div>
+            <div style="background:white;border-radius:10px;padding:16px;border-left:4px solid var(--teal-mid);">
+              <strong style="color:var(--teal-dark);">Sigmoid · f(x) = 1/(1+e⁻ˣ)</strong>
+              <p style="font-size:13px;color:var(--gray);margin-top:4px;">Salida entre 0 y 1. Usada en clasificación binaria como capa final.</p>
+            </div>
+            <div style="background:white;border-radius:10px;padding:16px;border-left:4px solid var(--coral-mid);">
+              <strong style="color:var(--coral-dark);">Softmax · Normaliza probabilidades</strong>
+              <p style="font-size:13px;color:var(--gray);margin-top:4px;">Convierte scores a probabilidades que suman 1. Usada en clasificación multi-clase.</p>
+            </div>
+            <div style="background:white;border-radius:10px;padding:16px;border-left:4px solid var(--amber-mid);">
+              <strong style="color:var(--amber-dark);">Tanh · f(x) = (eˣ−e⁻ˣ)/(eˣ+e⁻ˣ)</strong>
+              <p style="font-size:13px;color:var(--gray);margin-top:4px;">Salida entre -1 y 1. Centrada en 0, útil para RNNs.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Optimizadores -->
+    <div style="margin-top:48px;">
+      <h3 style="font-family:'Playfair Display',serif;font-size:26px;color:var(--purple-dark);margin-bottom:24px;">Optimizadores principales</h3>
+      <div class="card-grid grid-3">
+        <div class="card accent-purple">
+          <div class="card-icon">📉</div>
+          <h3>SGD</h3>
+          <p>Descenso del gradiente estocástico. Simple y efectivo. Actualiza pesos con cada batch. Puede ser lento y quedar atrapado en mínimos locales.</p>
+          <div class="formula">w = w − α·∇L</div>
+        </div>
+        <div class="card accent-teal">
+          <div class="card-icon">⚡</div>
+          <h3>Adam</h3>
+          <p>El más popular en práctica. Combina momentum y RMSProp. Adapta la tasa de aprendizaje para cada parámetro automáticamente.</p>
+          <div class="formula">β₁=0.9, β₂=0.999</div>
+        </div>
+        <div class="card accent-amber">
+          <div class="card-icon">🎯</div>
+          <h3>RMSProp</h3>
+          <p>Divide el gradiente por una media móvil de sus cuadrados. Excelente para redes recurrentes y datos no estacionarios.</p>
+          <div class="formula">v = β·v + (1−β)·g²</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- TAB 3: CÓMO ENTRENAR -->
+<!-- ============================================================ -->
+<section id="entrenamiento" class="section">
+  <div class="container">
+    <div class="sec-header">
+      <p class="sec-label">Guía didáctica</p>
+      <h2 class="sec-title">Cómo entrenar una red neuronal</h2>
+      <p class="sec-desc">Proceso paso a paso con ejemplos concretos para ir desde datos crudos hasta un modelo funcional.</p>
+    </div>
+
+    <!-- Pasos del entrenamiento -->
+    <div style="counter-reset:step;">
+      <div class="steps">
+
+        <!-- Paso 1 -->
+        <div class="step">
+          <div class="step-num" style="background:var(--purple-light);color:var(--purple-dark);font-size:22px;">1</div>
+          <div class="step-body">
+            <h3 style="color:var(--purple-dark);">Preparar los datos</h3>
+            <p>Recolectar, limpiar y dividir el dataset en tres conjuntos:</p>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px;">
+              <div style="background:var(--purple-light);border-radius:10px;padding:16px;text-align:center;">
+                <strong style="color:var(--purple-dark);">Train 70–80%</strong>
+                <p style="font-size:13px;color:var(--purple-mid);margin-top:4px;">Para que la red aprenda los patrones</p>
+              </div>
+              <div style="background:var(--teal-light);border-radius:10px;padding:16px;text-align:center;">
+                <strong style="color:var(--teal-dark);">Validation 10–15%</strong>
+                <p style="font-size:13px;color:var(--teal-mid);margin-top:4px;">Para ajustar hiperparámetros</p>
+              </div>
+              <div style="background:var(--coral-light);border-radius:10px;padding:16px;text-align:center;">
+                <strong style="color:var(--coral-dark);">Test 10–15%</strong>
+                <p style="font-size:13px;color:var(--coral-mid);margin-top:4px;">Para evaluar el modelo final</p>
+              </div>
+            </div>
+            <div class="highlight amber" style="margin-top:16px;">
+              <p>📌 <strong>Ejemplo:</strong> Para el proyecto de reconocimiento de fachadas, se recolectaron imágenes de fachadas de edificios etiquetadas por tipo/estilo, se normalizaron a 224×224 píxeles y se aumentaron con rotaciones y volteos.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Paso 2 -->
+        <div class="step">
+          <div class="step-num" style="background:var(--teal-light);color:var(--teal-dark);font-size:22px;">2</div>
+          <div class="step-body">
+            <h3 style="color:var(--teal-dark);">Definir la arquitectura</h3>
+            <p>Elegir el tipo de red, el número de capas y neuronas según el problema:</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px;">
+              <div style="background:white;border:1px solid #e8e6e0;border-radius:10px;padding:16px;">
+                <strong style="font-size:14px;color:var(--purple-dark);">CNN (imágenes)</strong>
+                <p style="font-size:13px;color:var(--gray);margin-top:6px;">Convolución → Pooling → Dense. Ideal para fachadas y biometría.</p>
+              </div>
+              <div style="background:white;border:1px solid #e8e6e0;border-radius:10px;padding:16px;">
+                <strong style="font-size:14px;color:var(--teal-dark);">RNN/LSTM (texto)</strong>
+                <p style="font-size:13px;color:var(--gray);margin-top:6px;">Maneja secuencias temporales. Para chatbots y NLP.</p>
+              </div>
+              <div style="background:white;border:1px solid #e8e6e0;border-radius:10px;padding:16px;">
+                <strong style="font-size:14px;color:var(--amber-dark);">Transfer Learning</strong>
+                <p style="font-size:13px;color:var(--gray);margin-top:6px;">Usar ResNet/VGG preentrenado y ajustar las últimas capas.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Paso 3 -->
+        <div class="step">
+          <div class="step-num" style="background:var(--coral-light);color:var(--coral-dark);font-size:22px;">3</div>
+          <div class="step-body">
+            <h3 style="color:var(--coral-dark);">Configurar hiperparámetros</h3>
+            <p>Los valores que tú defines antes de entrenar (no los aprende la red):</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px;">
+              <div style="background:var(--coral-light);border-radius:10px;padding:14px;text-align:center;">
+                <div style="font-size:28px;">🎚️</div>
+                <strong style="color:var(--coral-dark);font-size:14px;">Learning Rate</strong>
+                <p style="font-size:12px;color:var(--gray);">0.001 es un buen inicio</p>
+              </div>
+              <div style="background:var(--amber-light);border-radius:10px;padding:14px;text-align:center;">
+                <div style="font-size:28px;">📦</div>
+                <strong style="color:var(--amber-dark);font-size:14px;">Batch Size</strong>
+                <p style="font-size:12px;color:var(--gray);">32 o 64 son comunes</p>
+              </div>
+              <div style="background:var(--purple-light);border-radius:10px;padding:14px;text-align:center;">
+                <div style="font-size:28px;">🔄</div>
+                <strong style="color:var(--purple-dark);font-size:14px;">Épocas</strong>
+                <p style="font-size:12px;color:var(--gray);">Usar early stopping</p>
+              </div>
+              <div style="background:var(--teal-light);border-radius:10px;padding:14px;text-align:center;">
+                <div style="font-size:28px;">🧱</div>
+                <strong style="color:var(--teal-dark);font-size:14px;">Capas ocultas</strong>
+                <p style="font-size:12px;color:var(--gray);">Depende de la tarea</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Paso 4 -->
+        <div class="step">
+          <div class="step-num" style="background:var(--amber-light);color:var(--amber-dark);font-size:22px;">4</div>
+          <div class="step-body">
+            <h3 style="color:var(--amber-dark);">Entrenar el modelo</h3>
+            <p>Correr el ciclo <strong>forward → loss → backprop → actualizar</strong> para cada batch y época:</p>
+            <div style="background:#1a1a2e;border-radius:12px;padding:24px;margin-top:16px;overflow-x:auto;">
+              <pre style="color:#a8dadc;font-family:'Courier New',monospace;font-size:13px;line-height:1.6;"><span style="color:#e63946"># Ejemplo en PyTorch</span>
+<span style="color:#FAC775">for</span> epoch <span style="color:#FAC775">in</span> range(num_epochs):
+    <span style="color:#FAC775">for</span> X_batch, y_batch <span style="color:#FAC775">in</span> dataloader:
+        optimizer.zero_grad()       <span style="color:#7F77DD"># Limpiar gradientes</span>
+        y_pred = model(X_batch)     <span style="color:#7F77DD"># Forward pass</span>
+        loss = criterion(y_pred, y_batch)  <span style="color:#7F77DD"># Calcular error</span>
+        loss.backward()             <span style="color:#7F77DD"># Backpropagation</span>
+        optimizer.step()            <span style="color:#7F77DD"># Actualizar pesos</span></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Paso 5 -->
+        <div class="step">
+          <div class="step-num" style="background:var(--green-light);color:var(--green-dark);font-size:22px;">5</div>
+          <div class="step-body">
+            <h3 style="color:var(--green-dark);">Evaluar y guardar</h3>
+            <p>Verificar el rendimiento en el conjunto de validación y test, y guardar los pesos del modelo:</p>
+            <div style="background:#1a1a2e;border-radius:12px;padding:24px;margin-top:16px;overflow-x:auto;">
+              <pre style="color:#a8dadc;font-family:'Courier New',monospace;font-size:13px;line-height:1.6;"><span style="color:#e63946"># Guardar pesos del modelo</span>
+torch.save(model.state_dict(), <span style="color:#FAC775">'pesos_modelo.pth'</span>)
+
+<span style="color:#e63946"># Cargar pesos guardados</span>
+model.load_state_dict(
+    torch.load(<span style="color:#FAC775">'pesos_modelo.pth'</span>))
+
+<span style="color:#e63946"># En Keras/TensorFlow</span>
+model.save(<span style="color:#FAC775">'modelo_fachadas.h5'</span>)
+model = load_model(<span style="color:#FAC775">'modelo_fachadas.h5'</span>)</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Técnicas avanzadas -->
+    <div style="margin-top:48px;padding:40px;background:var(--gray-light);border-radius:20px;">
+      <h3 style="font-family:'Playfair Display',serif;font-size:24px;color:var(--purple-dark);margin-bottom:24px;">Técnicas para mejorar el entrenamiento</h3>
+      <div class="card-grid grid-3">
+        <div style="background:white;border-radius:12px;padding:24px;border:1px solid #e8e6e0;">
+          <h4 style="color:var(--purple-dark);margin-bottom:8px;">🎛️ Dropout</h4>
+          <p style="font-size:14px;color:var(--gray);">Apaga aleatoriamente neuronas durante el entrenamiento (ej. 20–50%) para evitar overfitting y forzar aprendizaje robusto.</p>
+        </div>
+        <div style="background:white;border-radius:12px;padding:24px;border:1px solid #e8e6e0;">
+          <h4 style="color:var(--teal-dark);margin-bottom:8px;">📊 Batch Normalization</h4>
+          <p style="font-size:14px;color:var(--gray);">Normaliza las activaciones entre capas, estabiliza el entrenamiento y permite tasas de aprendizaje más altas.</p>
+        </div>
+        <div style="background:white;border-radius:12px;padding:24px;border:1px solid #e8e6e0;">
+          <h4 style="color:var(--coral-dark);margin-bottom:8px;">⏹️ Early Stopping</h4>
+          <p style="font-size:14px;color:var(--gray);">Detiene el entrenamiento cuando la pérdida en validación deja de mejorar, ahorrando tiempo y evitando sobreajuste.</p>
+        </div>
+        <div style="background:white;border-radius:12px;padding:24px;border:1px solid #e8e6e0;">
+          <h4 style="color:var(--amber-dark);margin-bottom:8px;">🖼️ Data Augmentation</h4>
+          <p style="font-size:14px;color:var(--gray);">Generar más datos de entrenamiento con rotaciones, zoom, volteos y cambios de brillo/color.</p>
+        </div>
+        <div style="background:white;border-radius:12px;padding:24px;border:1px solid #e8e6e0;">
+          <h4 style="color:var(--blue-dark);margin-bottom:8px;">🏗️ Transfer Learning</h4>
+          <p style="font-size:14px;color:var(--gray);">Usar una red preentrenada (ResNet, VGG, BERT) como punto de partida y ajustar solo las últimas capas con tus datos.</p>
+        </div>
+        <div style="background:white;border-radius:12px;padding:24px;border:1px solid #e8e6e0;">
+          <h4 style="color:var(--green-dark);margin-bottom:8px;">📉 Learning Rate Schedule</h4>
+          <p style="font-size:14px;color:var(--gray);">Reducir la tasa de aprendizaje progresivamente (StepLR, CosineAnnealing) para una convergencia más fina.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- TAB 4: MIS PROYECTOS -->
+<!-- ============================================================ -->
+<section id="proyectos" class="section">
+  <div class="container">
+    <div class="sec-header">
+      <p class="sec-label">Aplicaciones reales</p>
+      <h2 class="sec-title">Mis proyectos con redes neuronales</h2>
+      <p class="sec-desc">Ejemplos concretos donde se aplica el entrenamiento de redes en tareas del mundo real.</p>
+    </div>
+
+    <div class="card-grid grid-2">
+
+      <!-- Proyecto 1: Fachadas -->
+      <div class="proj-card">
+        <div class="proj-header">
+          <span class="proj-tag" style="background:var(--purple-light);color:var(--purple-dark);">🏗️ Visión Artificial · CNN</span>
+          <h3>Reconocimiento de Fachadas</h3>
+          <p class="proj-desc">Modelo de clasificación de fachadas de edificios mediante una red neuronal convolucional entrenada con imágenes etiquetadas.</p>
+        </div>
+        <div class="proj-body">
+          <h4>¿Qué hace la red?</h4>
+          <ul class="proj-list">
+            <li>Recibe imágenes de fachadas de edificios como entrada</li>
+            <li>Extrae características visuales: texturas, formas, ventanas, colores</li>
+            <li>Clasifica el tipo o estilo arquitectónico de la fachada</li>
+            <li>Usa Transfer Learning sobre modelos preentrenados (ResNet/VGG)</li>
+            <li>Data augmentation para mejorar la generalización</li>
+          </ul>
+          <div class="highlight" style="margin-top:20px;">
+            <p>🧠 <strong>Red usada:</strong> CNN con capas convolucionales, pooling y capas densas finales con Softmax para clasificación multi-clase.</p>
+          </div>
+          <a href="https://colab.research.google.com/drive/14-TQr2Gv5TvzhQgWY6aooqTxdlm_Yw4p" target="_blank" class="proj-link">Ver en Google Colab →</a>
+        </div>
+      </div>
+
+      <!-- Proyecto 2: Biometría -->
+      <div class="proj-card">
+        <div class="proj-header">
+          <span class="proj-tag" style="background:var(--teal-light);color:var(--teal-dark);">🔐 Biometría · Reconocimiento facial</span>
+          <h3>Sistema Biométrico</h3>
+          <p class="proj-desc">Red neuronal para verificación y reconocimiento de identidad a partir de características biométricas.</p>
+        </div>
+        <div class="proj-body">
+          <h4>¿Qué hace la red?</h4>
+          <ul class="proj-list">
+            <li>Captura rasgos faciales, de voz o huella como entrada</li>
+            <li>Genera un vector de características (embedding) único por persona</li>
+            <li>Compara embeddings para verificar identidad (distancia coseno)</li>
+            <li>Arquitectura Siamese Network o FaceNet para matching</li>
+            <li>Entrenada con pares similares/distintos y pérdida de contrastiva</li>
+          </ul>
+          <div class="highlight teal" style="margin-top:20px;">
+            <p>🧠 <strong>Red usada:</strong> Red siamesa con CNN base compartida y capa de embedding de 128 dimensiones para representar identidades.</p>
+          </div>
+          <a href="https://colab.research.google.com/drive/1Oq-R6GhuJQB7VWlYRjP1-BGZhVMu4z_C" target="_blank" class="proj-link teal">Ver en Google Colab →</a>
+        </div>
+      </div>
+
+      <!-- Proyecto 3: Modelo Sabaneta -->
+      <div class="proj-card">
+        <div class="proj-header">
+          <span class="proj-tag" style="background:var(--coral-light);color:var(--coral-dark);">🏙️ Datos urbanos · Análisis territorial</span>
+          <h3>Modelo Sabaneta</h3>
+          <p class="proj-desc">Aplicación de redes neuronales para análisis y clasificación de datos territoriales del municipio de Sabaneta, Antioquia.</p>
+        </div>
+        <div class="proj-body">
+          <h4>¿Qué hace la red?</h4>
+          <ul class="proj-list">
+            <li>Procesa datos catastrales y cartográficos como entrada</li>
+            <li>Clasifica usos de suelo y tipos de construcción</li>
+            <li>Identifica patrones de desarrollo urbano</li>
+            <li>Combina datos GIS con atributos alfanuméricos del catastro</li>
+            <li>Genera predicciones para planificación territorial</li>
+          </ul>
+          <div class="highlight coral" style="margin-top:20px;">
+            <p>🧠 <strong>Red usada:</strong> Red densa (MLP) con capas totalmente conectadas para clasificación de atributos tabulares catastrales.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Proyecto 4: Chatbot Multipropósito -->
+      <div class="proj-card">
+        <div class="proj-header">
+          <span class="proj-tag" style="background:var(--amber-light);color:var(--amber-dark);">💬 NLP · Chatbot · LLM</span>
+          <h3>Chat Multipropósito</h3>
+          <p class="proj-desc">Modelo de lenguaje con enfoque multipropósito para responder preguntas y asistir en tareas variadas mediante procesamiento de lenguaje natural.</p>
+        </div>
+        <div class="proj-body">
+          <h4>¿Qué hace la red?</h4>
+          <ul class="proj-list">
+            <li>Recibe texto del usuario como entrada (tokenizado)</li>
+            <li>Usa mecanismo de atención (Transformer) para entender el contexto</li>
+            <li>Genera respuestas token por token con decodificación autoregresiva</li>
+            <li>Fine-tuning sobre un modelo base preentrenado</li>
+            <li>Maneja múltiples intenciones y dominios de consulta</li>
+          </ul>
+          <div class="highlight amber" style="margin-top:20px;">
+            <p>🧠 <strong>Red usada:</strong> Arquitectura Transformer (encoder-decoder o decoder-only) con mecanismo de self-attention multi-cabeza.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Tabla comparativa -->
+    <div style="margin-top:48px;overflow-x:auto;">
+      <h3 style="font-family:'Playfair Display',serif;font-size:26px;color:var(--purple-dark);margin-bottom:24px;">Comparativa de proyectos</h3>
+      <table style="width:100%;border-collapse:collapse;background:white;border-radius:12px;overflow:hidden;box-shadow:0 2px 20px rgba(0,0,0,0.06);">
+        <thead>
+          <tr style="background:var(--purple-dark);">
+            <th style="padding:16px 20px;text-align:left;color:white;font-size:14px;">Proyecto</th>
+            <th style="padding:16px 20px;text-align:left;color:#CECBF6;font-size:14px;">Tipo de red</th>
+            <th style="padding:16px 20px;text-align:left;color:#CECBF6;font-size:14px;">Entrada</th>
+            <th style="padding:16px 20px;text-align:left;color:#CECBF6;font-size:14px;">Salida</th>
+            <th style="padding:16px 20px;text-align:left;color:#CECBF6;font-size:14px;">Loss</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid #e8e6e0;">
+            <td style="padding:14px 20px;font-weight:600;color:var(--purple-dark);">Fachadas</td>
+            <td style="padding:14px 20px;font-size:14px;">CNN</td>
+            <td style="padding:14px 20px;font-size:14px;">Imagen 224×224</td>
+            <td style="padding:14px 20px;font-size:14px;">Clase de fachada</td>
+            <td style="padding:14px 20px;font-size:14px;">Cross-Entropy</td>
+          </tr>
+          <tr style="border-bottom:1px solid #e8e6e0;background:#fafaf8;">
+            <td style="padding:14px 20px;font-weight:600;color:var(--teal-dark);">Biometría</td>
+            <td style="padding:14px 20px;font-size:14px;">Siamese CNN</td>
+            <td style="padding:14px 20px;font-size:14px;">Par de imágenes</td>
+            <td style="padding:14px 20px;font-size:14px;">Similitud (0-1)</td>
+            <td style="padding:14px 20px;font-size:14px;">Contrastive Loss</td>
+          </tr>
+          <tr style="border-bottom:1px solid #e8e6e0;">
+            <td style="padding:14px 20px;font-weight:600;color:var(--coral-dark);">Sabaneta</td>
+            <td style="padding:14px 20px;font-size:14px;">MLP</td>
+            <td style="padding:14px 20px;font-size:14px;">Vector catastral</td>
+            <td style="padding:14px 20px;font-size:14px;">Uso de suelo</td>
+            <td style="padding:14px 20px;font-size:14px;">Cross-Entropy</td>
+          </tr>
+          <tr>
+            <td style="padding:14px 20px;font-weight:600;color:var(--amber-dark);">Chatbot</td>
+            <td style="padding:14px 20px;font-size:14px;">Transformer</td>
+            <td style="padding:14px 20px;font-size:14px;">Tokens de texto</td>
+            <td style="padding:14px 20px;font-size:14px;">Tokens de respuesta</td>
+            <td style="padding:14px 20px;font-size:14px;">Cross-Entropy</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- TAB 5: CONCEPTOS CLAVE -->
+<!-- ============================================================ -->
+<section id="conceptos" class="section">
+  <div class="container">
+    <div class="sec-header">
+      <p class="sec-label">Glosario técnico</p>
+      <h2 class="sec-title">Conceptos clave del entrenamiento</h2>
+      <p class="sec-desc">Términos esenciales que debes dominar para entender y trabajar con redes neuronales.</p>
+    </div>
+
+    <!-- Carpeta de Pesos - DESTACADA -->
+    <div style="background:linear-gradient(135deg,var(--purple-dark),#3C3489);border-radius:20px;padding:40px;margin-bottom:32px;color:white;">
+      <div style="display:flex;align-items:flex-start;gap:20px;">
+        <div style="font-size:52px;flex-shrink:0;">📁</div>
+        <div>
+          <h3 style="font-family:'Playfair Display',serif;font-size:28px;color:#FAC775;margin-bottom:12px;">Carpeta de pesos (model weights)</h3>
+          <p style="color:#CECBF6;font-size:16px;line-height:1.7;margin-bottom:16px;">
+            La carpeta de pesos es el archivo o conjunto de archivos donde se guardan todos los valores aprendidos por la red durante el entrenamiento: los pesos W y los bias b de cada conexión.
+          </p>
+          <p style="color:#CECBF6;font-size:15px;line-height:1.7;margin-bottom:20px;">
+            Es literalmente <em>la memoria del modelo</em>. Sin este archivo, la red pierde todo lo que aprendió y habría que reentrenar desde cero. Al guardar los pesos, puedes:
+          </p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px;">
+            <div style="background:rgba(255,255,255,0.1);border-radius:10px;padding:14px;">✅ Reanudar el entrenamiento</div>
+            <div style="background:rgba(255,255,255,0.1);border-radius:10px;padding:14px;">✅ Hacer inferencia/predicción</div>
+            <div style="background:rgba(255,255,255,0.1);border-radius:10px;padding:14px;">✅ Compartir el modelo</div>
+            <div style="background:rgba(255,255,255,0.1);border-radius:10px;padding:14px;">✅ Hacer fine-tuning</div>
+          </div>
+          <div style="background:#1a1a2e;border-radius:10px;padding:20px;overflow-x:auto;">
+            <pre style="color:#a8dadc;font-family:'Courier New',monospace;font-size:13px;line-height:1.7;"><span style="color:#e63946"># Formatos comunes de pesos</span>
+modelo.pth        <span style="color:#7F77DD"># PyTorch state_dict</span>
+modelo.h5         <span style="color:#7F77DD"># Keras/TensorFlow (HDF5)</span>
+modelo.pkl        <span style="color:#7F77DD"># Scikit-learn (pickle)</span>
+saved_model/      <span style="color:#7F77DD"># TensorFlow SavedModel (carpeta)</span>
+modelo.onnx       <span style="color:#7F77DD"># Open Neural Network Exchange</span>
+checkpoint-*.ckpt <span style="color:#7F77DD"># Checkpoints durante entrenamiento</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Conceptos grid -->
+    <div class="card-grid grid-2">
+
+      <div class="def-card">
+        <div class="def-card-head">
+          <div class="def-icon" style="background:var(--purple-light);">⚖️</div>
+          <h3>Pesos (Weights)</h3>
+        </div>
+        <div class="def-body">
+          <p>Valores numéricos asignados a cada conexión entre neuronas. Determinan la <strong>importancia</strong> de cada señal. La red los ajusta durante el entrenamiento para reducir el error.</p>
+          <span class="formula">y = w₁x₁ + w₂x₂ + ... + wₙxₙ + b</span>
+        </div>
+      </div>
+
+      <div class="def-card">
+        <div class="def-card-head">
+          <div class="def-icon" style="background:var(--teal-light);">↔️</div>
+          <h3>Bias</h3>
+        </div>
+        <div class="def-body">
+          <p>Valor adicional que permite desplazar la función de activación. Actúa como el intercepto en una ecuación lineal. Sin bias, todas las funciones pasarían por el origen.</p>
+          <span class="formula">output = f(W·x + b)</span>
+        </div>
+      </div>
+
+      <div class="def-card">
+        <div class="def-card-head">
+          <div class="def-icon" style="background:var(--coral-light);">📉</div>
+          <h3>Función de pérdida (Loss)</h3>
+        </div>
+        <div class="def-body">
+          <p>Mide qué tan equivocada está la predicción del modelo. El objetivo del entrenamiento es minimizarla. Tipos principales:</p>
+          <ul>
+            <li><strong>MSE</strong>: para regresión. L = ½Σ(ŷ−y)²</li>
+            <li><strong>Cross-Entropy</strong>: para clasificación. L = −Σ y·log(ŷ)</li>
+            <li><strong>MAE</strong>: media del error absoluto, robusta a outliers</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="def-card">
+        <div class="def-card-head">
+          <div class="def-icon" style="background:var(--amber-light);">🎚️</div>
+          <h3>Tasa de aprendizaje (Learning rate)</h3>
+        </div>
+        <div class="def-body">
+          <p>Controla el tamaño del paso que da el optimizador al actualizar los pesos. Valor crítico:</p>
+          <ul>
+            <li><strong>Muy alto (0.1+):</strong> el entrenamiento diverge</li>
+            <li><strong>Muy bajo (0.00001):</strong> aprende lentísimo</li>
+            <li><strong>Óptimo (~0.001):</strong> converge estable</li>
+          </ul>
+          <span class="formula">w = w − α · ∂L/∂w</span>
+        </div>
+      </div>
+
+      <div class="def-card">
+        <div class="def-card-head">
+          <div class="def-icon" style="background:var(--blue-light);">🔄</div>
+          <h3>Época (Epoch)</h3>
+        </div>
+        <div class="def-body">
+          <p>Una pasada completa por todo el dataset de entrenamiento. Si tienes 10.000 imágenes y batch size de 32, cada época tiene ~313 iteraciones (batches). Se necesitan múltiples épocas para que la red converja.</p>
+        </div>
+      </div>
+
+      <div class="def-card">
+        <div class="def-card-head">
+          <div class="def-icon" style="background:var(--green-light);">📦</div>
+          <h3>Batch y Mini-batch</h3>
+        </div>
+        <div class="def-body">
+          <p>Subconjunto de datos procesado en cada iteración. Tipos:</p>
+          <ul>
+            <li><strong>Batch GD:</strong> usa todos los datos por iteración. Lento.</li>
+            <li><strong>Mini-batch:</strong> 32–256 ejemplos. El estándar en práctica.</li>
+            <li><strong>SGD:</strong> un solo ejemplo por iteración. Muy ruidoso.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="def-card">
+        <div class="def-card-head">
+          <div class="def-icon" style="background:var(--coral-light);">📈</div>
+          <h3>Overfitting y Underfitting</h3>
+        </div>
+        <div class="def-body">
+          <p><strong>Overfitting:</strong> la red memoriza el entrenamiento pero no generaliza. Alta acc. en train, baja en test. Soluciones: Dropout, regularización L2, más datos.</p>
+          <p style="margin-top:8px;"><strong>Underfitting:</strong> la red no aprendió suficiente. Baja acc. en ambos. Solución: más capacidad, más épocas, mejor arquitectura.</p>
+        </div>
+      </div>
+
+      <div class="def-card">
+        <div class="def-card-head">
+          <div class="def-icon" style="background:var(--purple-light);">🧊</div>
+          <h3>Gradient Vanishing / Exploding</h3>
+        </div>
+        <div class="def-body">
+          <p><strong>Vanishing gradient:</strong> los gradientes se vuelven tan pequeños al retropropagar que las capas iniciales no aprenden. Problema clásico de redes profundas con Sigmoid.</p>
+          <p style="margin-top:8px;"><strong>Exploding:</strong> los gradientes crecen exponencialmente. Soluciones: inicialización correcta, batch norm, skip connections (ResNet).</p>
+        </div>
+      </div>
+
+      <div class="def-card">
+        <div class="def-card-head">
+          <div class="def-icon" style="background:var(--teal-light);">🧬</div>
+          <h3>Transfer Learning</h3>
+        </div>
+        <div class="def-body">
+          <p>Técnica de usar un modelo preentrenado en una tarea grande (ej. ImageNet con millones de imágenes) como punto de partida para una tarea más específica. Se congelan las capas iniciales y se reentrenan las finales.</p>
+          <div class="tags"><span class="tag tag-teal">ResNet50</span><span class="tag tag-teal">VGG16</span><span class="tag tag-teal">BERT</span></div>
+        </div>
+      </div>
+
+      <div class="def-card">
+        <div class="def-card-head">
+          <div class="def-icon" style="background:var(--amber-light);">📊</div>
+          <h3>Métricas de evaluación</h3>
+        </div>
+        <div class="def-body">
+          <p>Indicadores del rendimiento del modelo:</p>
+          <ul>
+            <li><strong>Accuracy:</strong> porcentaje de predicciones correctas</li>
+            <li><strong>Precision / Recall:</strong> relevante cuando hay desbalance de clases</li>
+            <li><strong>F1-Score:</strong> media armónica entre precision y recall</li>
+            <li><strong>AUC-ROC:</strong> capacidad discriminativa del clasificador</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- TAB 6: AFICHE Y MAPA MENTAL -->
+<!-- ============================================================ -->
+<section id="recursos" class="section">
+  <div class="container">
+    <div class="sec-header">
+      <p class="sec-label">Material visual</p>
+      <h2 class="sec-title">Afiche y mapa mental</h2>
+      <p class="sec-desc">Recursos visuales completos para comprender el entrenamiento de redes neuronales de un vistazo.</p>
+    </div>
+
+    <h3 style="font-family:'Playfair Display',serif;font-size:24px;color:var(--purple-dark);margin-bottom:24px;">Afiche explicativo</h3>
+    <div class="poster-wrap" style="margin-bottom:56px;">
+      <svg width="100%" viewBox="0 0 680 960" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <linearGradient id="hdrg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#26215C"/>
+            <stop offset="100%" stop-color="#534AB7"/>
+          </linearGradient>
+        </defs>
+        <!-- Header -->
+        <rect x="0" y="0" width="680" height="200" fill="url(#hdrg)"/>
+        <text x="340" y="70" text-anchor="middle" font-family="Georgia,serif" font-size="28" font-weight="700" fill="#EEEDFE" letter-spacing="1">ENTRENAMIENTO DE</text>
+        <text x="340" y="112" text-anchor="middle" font-family="Georgia,serif" font-size="40" font-weight="700" fill="#FAC775" letter-spacing="2">REDES NEURONALES</text>
+        <text x="340" y="148" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#AFA9EC" letter-spacing="3">INTELIGENCIA ARTIFICIAL · APRENDIZAJE PROFUNDO</text>
+        <line x1="60" y1="165" x2="280" y2="165" stroke="#7F77DD" stroke-width="1" opacity="0.5"/>
+        <circle cx="340" cy="165" r="5" fill="#FAC775"/>
+        <line x1="400" y1="165" x2="620" y2="165" stroke="#7F77DD" stroke-width="1" opacity="0.5"/>
+        <!-- Descripción -->
+        <rect x="30" y="208" width="620" height="68" rx="8" fill="#EEEDFE" stroke="#AFA9EC" stroke-width="0.5"/>
+        <text x="340" y="232" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#3C3489">Sistema computacional inspirado en el cerebro humano, formado por nodos (neuronas)</text>
+        <text x="340" y="252" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#3C3489">que aprenden patrones mediante ajuste de pesos sinápticos a partir de datos.</text>
+        <text x="340" y="272" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#7F77DD">→ Reconocimiento · Clasificación · Predicción · Generación · Biometría</text>
+        <!-- Sección Red -->
+        <text x="340" y="308" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#534AB7" font-weight="600" letter-spacing="2">ARQUITECTURA DE UNA RED NEURONAL</text>
+        <!-- Entrada -->
+        <rect x="40" y="318" width="88" height="26" rx="5" fill="#26215C"/>
+        <text x="84" y="335" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#CECBF6">Capa de entrada</text>
+        <circle cx="84" cy="370" r="16" fill="#534AB7" stroke="#EEEDFE" stroke-width="1.5"/>
+        <text x="84" y="374" text-anchor="middle" font-family="sans-serif" font-size="10" fill="white">x₁</text>
+        <circle cx="84" cy="415" r="16" fill="#534AB7" stroke="#EEEDFE" stroke-width="1.5"/>
+        <text x="84" y="419" text-anchor="middle" font-family="sans-serif" font-size="10" fill="white">x₂</text>
+        <circle cx="84" cy="460" r="16" fill="#534AB7" stroke="#EEEDFE" stroke-width="1.5"/>
+        <text x="84" y="464" text-anchor="middle" font-family="sans-serif" font-size="10" fill="white">x₃</text>
+        <!-- Oculta 1 -->
+        <rect x="198" y="318" width="88" height="26" rx="5" fill="#0F6E56"/>
+        <text x="242" y="335" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#9FE1CB">Capa oculta 1</text>
+        <circle cx="242" cy="358" r="16" fill="#1D9E75" stroke="#E1F5EE" stroke-width="1.5"/>
+        <text x="242" y="362" text-anchor="middle" font-family="sans-serif" font-size="9" fill="white">h₁</text>
+        <circle cx="242" cy="400" r="16" fill="#1D9E75" stroke="#E1F5EE" stroke-width="1.5"/>
+        <text x="242" y="404" text-anchor="middle" font-family="sans-serif" font-size="9" fill="white">h₂</text>
+        <circle cx="242" cy="442" r="16" fill="#1D9E75" stroke="#E1F5EE" stroke-width="1.5"/>
+        <text x="242" y="446" text-anchor="middle" font-family="sans-serif" font-size="9" fill="white">h₃</text>
+        <circle cx="242" cy="484" r="16" fill="#1D9E75" stroke="#E1F5EE" stroke-width="1.5"/>
+        <text x="242" y="488" text-anchor="middle" font-family="sans-serif" font-size="9" fill="white">h₄</text>
+        <!-- Oculta 2 -->
+        <rect x="356" y="318" width="88" height="26" rx="5" fill="#0F6E56"/>
+        <text x="400" y="335" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#9FE1CB">Capa oculta 2</text>
+        <circle cx="400" cy="370" r="16" fill="#1D9E75" stroke="#E1F5EE" stroke-width="1.5"/>
+        <text x="400" y="374" text-anchor="middle" font-family="sans-serif" font-size="9" fill="white">h₅</text>
+        <circle cx="400" cy="415" r="16" fill="#1D9E75" stroke="#E1F5EE" stroke-width="1.5"/>
+        <text x="400" y="419" text-anchor="middle" font-family="sans-serif" font-size="9" fill="white">h₆</text>
+        <circle cx="400" cy="460" r="16" fill="#1D9E75" stroke="#E1F5EE" stroke-width="1.5"/>
+        <text x="400" y="464" text-anchor="middle" font-family="sans-serif" font-size="9" fill="white">h₇</text>
+        <!-- Salida -->
+        <rect x="514" y="318" width="88" height="26" rx="5" fill="#993C1D"/>
+        <text x="558" y="335" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#F5C4B3">Capa de salida</text>
+        <circle cx="558" cy="380" r="16" fill="#D85A30" stroke="#FAECE7" stroke-width="1.5"/>
+        <text x="558" y="384" text-anchor="middle" font-family="sans-serif" font-size="9" fill="white">y₁</text>
+        <circle cx="558" cy="430" r="16" fill="#D85A30" stroke="#FAECE7" stroke-width="1.5"/>
+        <text x="558" y="434" text-anchor="middle" font-family="sans-serif" font-size="9" fill="white">y₂</text>
+        <!-- Conexiones -->
+        <g stroke="#7F77DD" stroke-width="0.7" opacity="0.4" fill="none">
+          <line x1="100" y1="370" x2="226" y2="358"/><line x1="100" y1="370" x2="226" y2="400"/>
+          <line x1="100" y1="370" x2="226" y2="442"/><line x1="100" y1="370" x2="226" y2="484"/>
+          <line x1="100" y1="415" x2="226" y2="358"/><line x1="100" y1="415" x2="226" y2="400"/>
+          <line x1="100" y1="415" x2="226" y2="442"/><line x1="100" y1="415" x2="226" y2="484"/>
+          <line x1="100" y1="460" x2="226" y2="358"/><line x1="100" y1="460" x2="226" y2="400"/>
+          <line x1="100" y1="460" x2="226" y2="442"/><line x1="100" y1="460" x2="226" y2="484"/>
+        </g>
+        <g stroke="#1D9E75" stroke-width="0.7" opacity="0.35" fill="none">
+          <line x1="258" y1="358" x2="384" y2="370"/><line x1="258" y1="358" x2="384" y2="415"/><line x1="258" y1="358" x2="384" y2="460"/>
+          <line x1="258" y1="400" x2="384" y2="370"/><line x1="258" y1="400" x2="384" y2="415"/><line x1="258" y1="400" x2="384" y2="460"/>
+          <line x1="258" y1="442" x2="384" y2="370"/><line x1="258" y1="442" x2="384" y2="415"/><line x1="258" y1="442" x2="384" y2="460"/>
+          <line x1="258" y1="484" x2="384" y2="370"/><line x1="258" y1="484" x2="384" y2="415"/><line x1="258" y1="484" x2="384" y2="460"/>
+        </g>
+        <g stroke="#D85A30" stroke-width="0.7" opacity="0.4" fill="none">
+          <line x1="416" y1="370" x2="542" y2="380"/><line x1="416" y1="370" x2="542" y2="430"/>
+          <line x1="416" y1="415" x2="542" y2="380"/><line x1="416" y1="415" x2="542" y2="430"/>
+          <line x1="416" y1="460" x2="542" y2="380"/><line x1="416" y1="460" x2="542" y2="430"/>
+        </g>
+        <!-- Fases -->
+        <rect x="0" y="516" width="680" height="26" fill="#26215C"/>
+        <text x="340" y="534" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#FAC775" letter-spacing="3">FASES DEL ENTRENAMIENTO</text>
+        <rect x="22" y="548" width="148" height="100" rx="8" fill="#EEEDFE" stroke="#7F77DD" stroke-width="1"/>
+        <rect x="22" y="548" width="148" height="28" rx="8" fill="#534AB7"/>
+        <text x="96" y="565" text-anchor="middle" font-family="sans-serif" font-size="11" fill="white" font-weight="600">① Forward Pass</text>
+        <text x="96" y="592" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#3C3489">Datos fluyen de</text>
+        <text x="96" y="607" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#3C3489">entrada a salida</text>
+        <text x="96" y="625" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#534AB7">→ Genera predicción ŷ</text>
+        <rect x="182" y="548" width="148" height="100" rx="8" fill="#FAECE7" stroke="#D85A30" stroke-width="1"/>
+        <rect x="182" y="548" width="148" height="28" rx="8" fill="#993C1D"/>
+        <text x="256" y="565" text-anchor="middle" font-family="sans-serif" font-size="11" fill="white" font-weight="600">② Función de Loss</text>
+        <text x="256" y="592" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#4A1B0C">Mide error entre</text>
+        <text x="256" y="607" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#4A1B0C">predicción y real</text>
+        <text x="256" y="625" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#993C1D">L = (ŷ - y)²</text>
+        <rect x="342" y="548" width="148" height="100" rx="8" fill="#E1F5EE" stroke="#1D9E75" stroke-width="1"/>
+        <rect x="342" y="548" width="148" height="28" rx="8" fill="#0F6E56"/>
+        <text x="416" y="565" text-anchor="middle" font-family="sans-serif" font-size="11" fill="white" font-weight="600">③ Backpropagation</text>
+        <text x="416" y="592" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#04342C">Error se propaga</text>
+        <text x="416" y="607" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#04342C">hacia atrás</text>
+        <text x="416" y="625" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#0F6E56">∂L/∂w (gradiente)</text>
+        <rect x="502" y="548" width="148" height="100" rx="8" fill="#FAEEDA" stroke="#EF9F27" stroke-width="1"/>
+        <rect x="502" y="548" width="148" height="28" rx="8" fill="#854F0B"/>
+        <text x="576" y="565" text-anchor="middle" font-family="sans-serif" font-size="11" fill="white" font-weight="600">④ Actualizar pesos</text>
+        <text x="576" y="592" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#412402">Optimizador ajusta</text>
+        <text x="576" y="607" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#412402">W y b con gradiente</text>
+        <text x="576" y="625" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#854F0B">w = w - α·∂L/∂w</text>
+        <line x1="170" y1="598" x2="182" y2="598" stroke="#534AB7" stroke-width="1.5" marker-end="url(#arr2)"/>
+        <line x1="330" y1="598" x2="342" y2="598" stroke="#993C1D" stroke-width="1.5" marker-end="url(#arr2)"/>
+        <line x1="490" y1="598" x2="502" y2="598" stroke="#0F6E56" stroke-width="1.5" marker-end="url(#arr2)"/>
+        <path d="M650 648 Q665 720 340 720 Q15 720 30 648" fill="none" stroke="#FAC775" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arr2)"/>
+        <text x="340" y="740" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#BA7517">↻ Este ciclo se repite por cada ÉPOCA hasta minimizar el error</text>
+        <!-- Conceptos clave -->
+        <rect x="0" y="756" width="680" height="26" fill="#0F6E56"/>
+        <text x="340" y="774" text-anchor="middle" font-family="sans-serif" font-size="12" fill="white" letter-spacing="3">CONCEPTOS CLAVE</text>
+        <rect x="22" y="790" width="144" height="72" rx="6" fill="#EEEDFE" stroke="#7F77DD" stroke-width="0.5"/>
+        <text x="94" y="810" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#26215C" font-weight="600">Pesos (W)</text>
+        <text x="94" y="828" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#534AB7">Parámetros que la</text>
+        <text x="94" y="843" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#534AB7">red aprende durante</text>
+        <text x="94" y="858" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#534AB7">el entrenamiento</text>
+        <rect x="178" y="790" width="144" height="72" rx="6" fill="#E1F5EE" stroke="#1D9E75" stroke-width="0.5"/>
+        <text x="250" y="810" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#04342C" font-weight="600">Época (Epoch)</text>
+        <text x="250" y="828" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#0F6E56">Un paso completo</text>
+        <text x="250" y="843" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#0F6E56">por todos los datos</text>
+        <text x="250" y="858" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#0F6E56">de entrenamiento</text>
+        <rect x="334" y="790" width="144" height="72" rx="6" fill="#FAEEDA" stroke="#EF9F27" stroke-width="0.5"/>
+        <text x="406" y="810" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#412402" font-weight="600">Learning Rate</text>
+        <text x="406" y="828" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#854F0B">Controla el tamaño</text>
+        <text x="406" y="843" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#854F0B">del paso al ajustar</text>
+        <text x="406" y="858" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#854F0B">parámetros (α)</text>
+        <rect x="490" y="790" width="168" height="72" rx="6" fill="#FAECE7" stroke="#D85A30" stroke-width="0.5"/>
+        <text x="574" y="810" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#4A1B0C" font-weight="600">Overfitting</text>
+        <text x="574" y="828" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#993C1D">Red memoriza datos</text>
+        <text x="574" y="843" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#993C1D">sin generalizar →</text>
+        <text x="574" y="858" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#993C1D">Dropout, reg. L2</text>
+        <!-- Footer -->
+        <rect x="0" y="874" width="680" height="86" fill="url(#hdrg)"/>
+        <text x="340" y="905" text-anchor="middle" font-family="Georgia,serif" font-size="14" fill="#FAC775" font-weight="600">Aplicaciones en IA</text>
+        <text x="340" y="928" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#CECBF6">Visión por computador · Procesamiento de lenguaje · Biometría</text>
+        <text x="340" y="948" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#CECBF6">Reconocimiento de fachadas · Chatbots · Modelos multimodales</text>
+      </svg>
+    </div>
+
+    <h3 style="font-family:'Playfair Display',serif;font-size:24px;color:var(--purple-dark);margin-bottom:24px;">Mapa mental</h3>
+    <div class="poster-wrap">
+      <svg width="100%" viewBox="0 0 680 780" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <rect width="680" height="780" fill="#fafaf8"/>
+        <!-- Centro -->
+        <ellipse cx="340" cy="390" rx="90" ry="48" fill="#26215C" stroke="#FAC775" stroke-width="2"/>
+        <text x="340" y="385" text-anchor="middle" font-family="Georgia,serif" font-size="13" fill="#FAC775" font-weight="700">Entrenamiento</text>
+        <text x="340" y="403" text-anchor="middle" font-family="Georgia,serif" font-size="13" fill="#FAC775" font-weight="700">de Redes</text>
+        <!-- RAMA Arquitectura -->
+        <path d="M263 361 Q200 280 160 240" fill="none" stroke="#7F77DD" stroke-width="2"/>
+        <ellipse cx="130" cy="225" rx="68" ry="26" fill="#534AB7" stroke="#EEEDFE" stroke-width="1"/>
+        <text x="130" y="230" text-anchor="middle" font-family="sans-serif" font-size="11" fill="white" font-weight="600">Arquitectura</text>
+        <line x1="80" y1="210" x2="50" y2="180" stroke="#7F77DD" stroke-width="1" opacity="0.7"/>
+        <rect x="8" y="162" width="84" height="22" rx="6" fill="#EEEDFE" stroke="#7F77DD" stroke-width="0.8"/>
+        <text x="50" y="177" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#26215C">Capas ocultas</text>
+        <line x1="130" y1="199" x2="130" y2="165" stroke="#7F77DD" stroke-width="1" opacity="0.7"/>
+        <rect x="82" y="146" width="96" height="22" rx="6" fill="#EEEDFE" stroke="#7F77DD" stroke-width="0.8"/>
+        <text x="130" y="161" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#26215C">Neuronas / Nodos</text>
+        <line x1="180" y1="210" x2="216" y2="178" stroke="#7F77DD" stroke-width="1" opacity="0.7"/>
+        <rect x="174" y="160" width="84" height="22" rx="6" fill="#EEEDFE" stroke="#7F77DD" stroke-width="0.8"/>
+        <text x="216" y="175" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#26215C">Pesos y Bias</text>
+        <line x1="130" y1="251" x2="100" y2="276" stroke="#7F77DD" stroke-width="1" opacity="0.7"/>
+        <rect x="28" y="263" width="144" height="22" rx="6" fill="#EEEDFE" stroke="#7F77DD" stroke-width="0.8"/>
+        <text x="100" y="278" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#26215C">Función de activación</text>
+        <!-- RAMA Proceso -->
+        <path d="M380 342 Q420 270 460 230" fill="none" stroke="#1D9E75" stroke-width="2"/>
+        <ellipse cx="490" cy="214" rx="72" ry="26" fill="#0F6E56" stroke="#9FE1CB" stroke-width="1"/>
+        <text x="490" y="219" text-anchor="middle" font-family="sans-serif" font-size="11" fill="white" font-weight="600">Proceso</text>
+        <line x1="452" y1="196" x2="420" y2="166" stroke="#1D9E75" stroke-width="1" opacity="0.7"/>
+        <rect x="358" y="150" width="104" height="22" rx="6" fill="#E1F5EE" stroke="#1D9E75" stroke-width="0.8"/>
+        <text x="410" y="165" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#04342C">Forward Pass</text>
+        <line x1="490" y1="188" x2="490" y2="158" stroke="#1D9E75" stroke-width="1" opacity="0.7"/>
+        <rect x="432" y="140" width="116" height="22" rx="6" fill="#E1F5EE" stroke="#1D9E75" stroke-width="0.8"/>
+        <text x="490" y="155" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#04342C">Función de pérdida</text>
+        <line x1="528" y1="196" x2="556" y2="166" stroke="#1D9E75" stroke-width="1" opacity="0.7"/>
+        <rect x="510" y="150" width="116" height="22" rx="6" fill="#E1F5EE" stroke="#1D9E75" stroke-width="0.8"/>
+        <text x="568" y="165" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#04342C">Backpropagation</text>
+        <line x1="490" y1="240" x2="490" y2="268" stroke="#1D9E75" stroke-width="1" opacity="0.7"/>
+        <rect x="422" y="265" width="136" height="22" rx="6" fill="#E1F5EE" stroke="#1D9E75" stroke-width="0.8"/>
+        <text x="490" y="280" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#04342C">Actualización de pesos</text>
+        <!-- RAMA Hiperparámetros -->
+        <path d="M430 390 Q520 390 565 390" fill="none" stroke="#EF9F27" stroke-width="2"/>
+        <ellipse cx="610" cy="390" rx="66" ry="26" fill="#854F0B" stroke="#FAC775" stroke-width="1"/>
+        <text x="610" y="395" text-anchor="middle" font-family="sans-serif" font-size="11" fill="white" font-weight="600">Hiperparámetros</text>
+        <line x1="580" y1="374" x2="556" y2="348" stroke="#EF9F27" stroke-width="1" opacity="0.7"/>
+        <rect x="494" y="332" width="104" height="22" rx="6" fill="#FAEEDA" stroke="#EF9F27" stroke-width="0.8"/>
+        <text x="546" y="347" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#412402">Learning rate (α)</text>
+        <line x1="610" y1="364" x2="610" y2="338" stroke="#EF9F27" stroke-width="1" opacity="0.7"/>
+        <rect x="558" y="320" width="104" height="22" rx="6" fill="#FAEEDA" stroke="#EF9F27" stroke-width="0.8"/>
+        <text x="610" y="335" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#412402">Batch size</text>
+        <line x1="640" y1="374" x2="656" y2="352" stroke="#EF9F27" stroke-width="1" opacity="0.7"/>
+        <rect x="608" y="336" width="64" height="22" rx="6" fill="#FAEEDA" stroke="#EF9F27" stroke-width="0.8"/>
+        <text x="640" y="351" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#412402">Épocas</text>
+        <line x1="610" y1="416" x2="610" y2="442" stroke="#EF9F27" stroke-width="1" opacity="0.7"/>
+        <rect x="558" y="440" width="104" height="22" rx="6" fill="#FAEEDA" stroke="#EF9F27" stroke-width="0.8"/>
+        <text x="610" y="455" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#412402">Optimizador</text>
+        <line x1="580" y1="408" x2="554" y2="436" stroke="#EF9F27" stroke-width="1" opacity="0.7"/>
+        <rect x="494" y="424" width="100" height="22" rx="6" fill="#FAEEDA" stroke="#EF9F27" stroke-width="0.8"/>
+        <text x="544" y="439" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#412402">Regularización</text>
+        <!-- RAMA Problemas -->
+        <path d="M395 432 Q450 500 490 540" fill="none" stroke="#D85A30" stroke-width="2"/>
+        <ellipse cx="522" cy="558" rx="72" ry="26" fill="#993C1D" stroke="#F5C4B3" stroke-width="1"/>
+        <text x="522" y="563" text-anchor="middle" font-family="sans-serif" font-size="11" fill="white" font-weight="600">Problemas comunes</text>
+        <line x1="490" y1="572" x2="460" y2="598" stroke="#D85A30" stroke-width="1" opacity="0.7"/>
+        <rect x="386" y="590" width="96" height="22" rx="6" fill="#FAECE7" stroke="#D85A30" stroke-width="0.8"/>
+        <text x="434" y="605" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#4A1B0C">Overfitting</text>
+        <line x1="522" y1="584" x2="522" y2="614" stroke="#D85A30" stroke-width="1" opacity="0.7"/>
+        <rect x="466" y="612" width="112" height="22" rx="6" fill="#FAECE7" stroke="#D85A30" stroke-width="0.8"/>
+        <text x="522" y="627" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#4A1B0C">Vanishing gradient</text>
+        <line x1="554" y1="572" x2="586" y2="598" stroke="#D85A30" stroke-width="1" opacity="0.7"/>
+        <rect x="554" y="590" width="100" height="22" rx="6" fill="#FAECE7" stroke="#D85A30" stroke-width="0.8"/>
+        <text x="604" y="605" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#4A1B0C">Underfitting</text>
+        <!-- RAMA Aplicaciones -->
+        <path d="M285 432 Q230 500 190 540" fill="none" stroke="#185FA5" stroke-width="2"/>
+        <ellipse cx="158" cy="558" rx="72" ry="26" fill="#185FA5" stroke="#B5D4F4" stroke-width="1"/>
+        <text x="158" y="563" text-anchor="middle" font-family="sans-serif" font-size="11" fill="white" font-weight="600">Aplicaciones</text>
+        <line x1="126" y1="572" x2="96" y2="598" stroke="#185FA5" stroke-width="1" opacity="0.7"/>
+        <rect x="24" y="590" width="116" height="22" rx="6" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+        <text x="82" y="605" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#042C53">Reconocimiento facial</text>
+        <line x1="158" y1="584" x2="158" y2="614" stroke="#185FA5" stroke-width="1" opacity="0.7"/>
+        <rect x="102" y="612" width="112" height="22" rx="6" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+        <text x="158" y="627" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#042C53">Chatbots / LLMs</text>
+        <line x1="190" y1="572" x2="220" y2="598" stroke="#185FA5" stroke-width="1" opacity="0.7"/>
+        <rect x="190" y="590" width="108" height="22" rx="6" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+        <text x="244" y="605" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#042C53">Visión artificial</text>
+        <line x1="158" y1="584" x2="78" y2="640" stroke="#185FA5" stroke-width="1" opacity="0.7"/>
+        <rect x="14" y="632" width="128" height="22" rx="6" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+        <text x="78" y="647" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#042C53">Modelos de fachadas</text>
+        <line x1="158" y1="584" x2="216" y2="646" stroke="#185FA5" stroke-width="1" opacity="0.7"/>
+        <rect x="186" y="638" width="100" height="22" rx="6" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+        <text x="236" y="653" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#042C53">Biometría</text>
+        <!-- RAMA Datos -->
+        <path d="M250 390 Q180 390 140 390" fill="none" stroke="#639922" stroke-width="2"/>
+        <ellipse cx="105" cy="390" rx="66" ry="26" fill="#3B6D11" stroke="#C0DD97" stroke-width="1"/>
+        <text x="105" y="395" text-anchor="middle" font-family="sans-serif" font-size="11" fill="white" font-weight="600">Datos</text>
+        <line x1="70" y1="375" x2="44" y2="350" stroke="#639922" stroke-width="1" opacity="0.7"/>
+        <rect x="4" y="334" width="82" height="22" rx="6" fill="#EAF3DE" stroke="#639922" stroke-width="0.8"/>
+        <text x="45" y="349" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#173404">Train/Val/Test</text>
+        <line x1="80" y1="390" x2="44" y2="390" stroke="#639922" stroke-width="1" opacity="0.7"/>
+        <rect x="4" y="378" width="82" height="22" rx="6" fill="#EAF3DE" stroke="#639922" stroke-width="0.8"/>
+        <text x="45" y="393" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#173404">Augmentation</text>
+        <line x1="70" y1="405" x2="44" y2="430" stroke="#639922" stroke-width="1" opacity="0.7"/>
+        <rect x="4" y="420" width="82" height="22" rx="6" fill="#EAF3DE" stroke="#639922" stroke-width="0.8"/>
+        <text x="45" y="435" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#173404">Normalización</text>
+        <line x1="130" y1="405" x2="116" y2="436" stroke="#639922" stroke-width="1" opacity="0.7"/>
+        <rect x="60" y="430" width="96" height="22" rx="6" fill="#EAF3DE" stroke="#639922" stroke-width="0.8"/>
+        <text x="108" y="445" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#173404">Limpieza de datos</text>
+        <!-- Leyenda -->
+        <rect x="30" y="700" width="620" height="62" rx="8" fill="#f1efe8" stroke="#d3d1c7" stroke-width="0.5"/>
+        <text x="340" y="718" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#5F5E5A" letter-spacing="2">RAMAS DEL MAPA MENTAL</text>
+        <circle cx="65" cy="742" r="7" fill="#534AB7"/><text x="78" y="747" font-family="sans-serif" font-size="10" fill="#26215C">Arquitectura</text>
+        <circle cx="160" cy="742" r="7" fill="#0F6E56"/><text x="173" y="747" font-family="sans-serif" font-size="10" fill="#0F6E56">Proceso</text>
+        <circle cx="242" cy="742" r="7" fill="#854F0B"/><text x="255" y="747" font-family="sans-serif" font-size="10" fill="#854F0B">Hiperparámetros</text>
+        <circle cx="370" cy="742" r="7" fill="#993C1D"/><text x="383" y="747" font-family="sans-serif" font-size="10" fill="#993C1D">Problemas</text>
+        <circle cx="462" cy="742" r="7" fill="#185FA5"/><text x="475" y="747" font-family="sans-serif" font-size="10" fill="#185FA5">Aplicaciones</text>
+        <circle cx="560" cy="742" r="7" fill="#3B6D11"/><text x="573" y="747" font-family="sans-serif" font-size="10" fill="#3B6D11">Datos</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Tema: <strong>Entrenamiento de Redes Neuronales</strong> · Inteligencia Artificial</p>
+  <p style="margin-top:8px;font-size:12px;">Proyectos: Reconocimiento de Fachadas · Biometría · Modelo Sabaneta · Chat Multipropósito</p>
+</footer>
+
+<script>
+  function showTab(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    event.currentTarget.classList.add('active');
+    window.scrollTo({ top: document.querySelector('nav').offsetTop, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
